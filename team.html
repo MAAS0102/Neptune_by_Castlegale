@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; form-action 'self' mailto:; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Our team | Neptune by Castlegale</title>
-  <meta name="description" content="Neptune is led by science and built by experience.">
+  <meta name="description" content="Meet the Cork based chemists, environmental scientists and developers behind Neptune, wastewater treatment plant software by Castlegale.">
   <link rel="canonical" href="https://neptune.castlegale.com/team">
   <meta name="theme-color" content="#013741">
   <meta property="og:title" content="Our team | Neptune by Castlegale">
-  <meta property="og:description" content="Neptune is led by science and built by experience.">
+  <meta property="og:description" content="Meet the Cork based chemists, environmental scientists and developers behind Neptune, wastewater treatment plant software by Castlegale.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://neptune.castlegale.com/team">
   <meta property="og:image" content="https://neptune.castlegale.com/images/og.png">
@@ -16,13 +18,26 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" type="image/png" href="images/logo.png">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/png" sizes="48x48" href="images/favicon-48.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap">
 
-  <link rel="stylesheet" href="style.css?v=32">
+  <link rel="stylesheet" href="style.css?v=43">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {"@type": "Organization", "@id": "https://neptune.castlegale.com/#organization", "name": "Neptune by Castlegale", "url": "https://neptune.castlegale.com/"},
+      {"@type": "Person", "name": "Finbarr Pyne", "jobTitle": "Co-Founder & Director", "image": "https://neptune.castlegale.com/images/team-finbarr.webp", "hasCredential": {"@type": "EducationalOccupationalCredential", "credentialCategory": "degree", "name": "BSc Chemistry"}, "worksFor": {"@id": "https://neptune.castlegale.com/#organization"}},
+      {"@type": "Person", "name": "Declan Costigan", "jobTitle": "Co-Founder & Director", "image": "https://neptune.castlegale.com/images/team-declan.webp", "hasCredential": {"@type": "EducationalOccupationalCredential", "credentialCategory": "degree", "name": "Postgraduate Environmental Science"}, "worksFor": {"@id": "https://neptune.castlegale.com/#organization"}},
+      {"@type": "Person", "name": "Matylda Supernak", "jobTitle": "Platform Developer & UI/UX Designer", "image": "https://neptune.castlegale.com/images/team-matylda.webp", "hasCredential": {"@type": "EducationalOccupationalCredential", "credentialCategory": "degree", "name": "BSc Physics"}, "worksFor": {"@id": "https://neptune.castlegale.com/#organization"}},
+      {"@type": "Person", "name": "Tom Hurley", "jobTitle": "Technical & Process Specialist", "image": "https://neptune.castlegale.com/images/team-tom.webp", "hasCredential": {"@type": "EducationalOccupationalCredential", "credentialCategory": "degree", "name": "MSc, BSc Biochemistry"}, "worksFor": {"@id": "https://neptune.castlegale.com/#organization"}}
+    ]
+  }
+  </script>
 </head>
 
 <body>
@@ -53,7 +68,15 @@
       <li><a href="team">Our team</a></li>
       <li><a href="contact">Contact us</a></li>
     </ul>
+    <a class="menu-news" href="resources#news" data-news-open>
+      <span class="menu-news-kicker"><span class="news-bubble-new">New</span> <span data-mn="date"></span></span>
+      <span class="menu-news-title" data-mn="title">Resources &amp; News</span>
+      <span class="menu-news-teaser" data-mn="teaser">Free calculators, guides and the latest news for waste water treatment plants.</span>
+      <span class="menu-news-more">Read more <span aria-hidden="true">&rarr;</span></span>
+    </a>
   </nav>
+
+  <main id="main">
 
   <section class="page-intro page-intro-teal intro-centre team-intro">
     <svg class="team-blueprint" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -114,14 +137,13 @@
     <p class="page-desc">The people behind Neptune.</p>
   </section>
 
-  <main id="main">
-
     <section>
       <h2 class="team-title team-title-story">The Castlegale Story</h2>
-      <div class="team-bubble">
+      <div class="team-bubble story-photo">
         <p class="story-lead">Neptune was born on the plant floor, not in a boardroom.</p>
         <p>Founded in Cork in 2019 by Finbarr Pyne and Declan Costigan, <a href="https://castlegale.com" target="_blank" rel="noopener noreferrer">Castlegale Environmental</a> has spent years advising Ireland&rsquo;s leading dairy, pharmaceutical, medical device and industrial facilities on waste water compliance and process optimisation. Time and again, we saw brilliant plant teams held back by the same bottleneck: critical treatment data buried in fragile spreadsheets, paper clipboards and disconnected email threads.</p>
         <p>Supported by the Local Enterprise Office (LEO) and Enterprise Ireland, and developed in collaboration with the CTO of an Enterprise Ireland HPSU-backed startup, we built Neptune to bridge the gap between environmental science and modern software. Proudly Irish-owned and developed in Cork, we cut through the red tape to give every facility a platform moulded to their exact plant, backed by real scientists you can call or bring on-site whenever you need us.</p>
+        <p class="photo-credit">Cork city. Photo: All Around Ireland</p>
       </div>
     </section>
 
@@ -161,7 +183,7 @@
           </div>
           <div class="card-bio">
             <span class="bio-label">Co-Founder &amp; Director</span>
-            <p>Co-founder of Castlegale Environmental bringing 20+ years of high-level experience in environmental consultancy, biological treatment optimisation and waste management. Declan works directly with industrial facilities on-site to streamline compliance, manage sludge and effluent strategy, and represent clients to the EPA.</p>
+            <p>Co-founder of Castlegale Environmental bringing 20+ years of experience in environmental consultancy and wastewater process optimisation. Declan combines a deep understanding of biological, chemical, and technological systems with a proven track record of delivering capital process upgrades on time and on target&mdash;working directly with industrial facilities to streamline compliance and represent clients to the EPA.</p>
           </div>
         </article>
         </div>
@@ -177,7 +199,7 @@
           </div>
           <div class="card-bio">
             <span class="bio-label">Platform Developer &amp; UI/UX Designer</span>
-            <p>Bridges rigorous analytical modelling with intuitive, human-centred design. Matylda leads Neptune&rsquo;s visual architecture, data visualisation workflows and front-end experience, turning complex multi-parameter plant datasets into clean, high-speed interfaces that operators love using every day.</p>
+            <p>Bridges analytical modelling with intuitive, human-centred design. Matylda leads Neptune&rsquo;s visual architecture, front-end experience, and product communications&mdash;working closely with customers to shape new features around real-world needs and supporting them long after launch with dedicated care and custom updates.</p>
           </div>
         </article>
         <article class="team-card person-tom" tabindex="0">
@@ -191,7 +213,7 @@
           </div>
           <div class="card-bio">
             <span class="bio-label">Technical &amp; Process Specialist</span>
-            <p>Combines advanced training in biochemistry with hands-on waste water analytics. Tom configures Neptune&rsquo;s bespoke biological parameters, laboratory calculation logic and automated reporting templates to ensure every client&rsquo;s digital platform reflects the exact science of their treatment plant.</p>
+            <p>Combines advanced training in biochemistry with ongoing, hands-on experience across client facilities. Beyond initial setup&mdash;configuring Neptune&rsquo;s biological parameters, lab calculation logic, and automated reporting&mdash;Tom conducts regular site visits to support plant teams, align the platform with changing operational conditions, and ensure the system reflects the exact science of their treatment process.</p>
           </div>
         </article>
         </div>
@@ -213,7 +235,7 @@
               <span><a href="tel:+353868200771">+353 86 820 0771</a>
               <a href="tel:+353876290242">+353 87 629 0242</a></span></p>
             <p>Email: <a href="mailto:info@castlegale.com">info@castlegale.com</a></p>
-            <p>LinkedIn: <a href="https://www.linkedin.com/company/neptunebycastlegale/" target="_blank" rel="noopener noreferrer">Neptune by Castlegale LTD</a></p>
+            <p>LinkedIn: <a href="https://www.linkedin.com/company/neptunebycastlegale/" target="_blank" rel="noopener noreferrer">Castlegale Neptune Ltd</a></p>
           </div>
         </div>
         <nav class="footer-menu" aria-label="Footer menu">
@@ -229,18 +251,19 @@
         <div class="footer-address">
           <h3>Address</h3>
           <address>
-            Elysium Business Centre, 2nd Floor Breffni Court, Watercourse Road<br>
-            Blackpool, Cork, T23 X02N, Ireland
+            Castlegale Neptune Ltd<br>
+            Unit 3D North Point House, North Point Business Park<br>
+            New Mallow Road, Cork, T23 AT2P, Ireland
           </address>
         </div>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <p class="copyright">&copy; 2026 Neptune by Castlegale Environmental Ltd. All Rights Reserved.</p>
+      <p class="copyright">&copy; 2026 Castlegale Neptune Ltd. All rights reserved.</p>
     </div>
   </footer>
 
-  <script src="script.js?v=32"></script>
+  <script src="script.js?v=39"></script>
 </body>
 </html>

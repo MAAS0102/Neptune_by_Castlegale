@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://neptune.castlegale.com/</loc></url>
-  <url><loc>https://neptune.castlegale.com/why-neptune</loc></url>
-  <url><loc>https://neptune.castlegale.com/features</loc></url>
-  <url><loc>https://neptune.castlegale.com/team</loc></url>
-  <url><loc>https://neptune.castlegale.com/contact</loc></url>
+  <url><loc>https://neptune.castlegale.com/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://neptune.castlegale.com/why-neptune</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://neptune.castlegale.com/features</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://neptune.castlegale.com/team</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://neptune.castlegale.com/contact</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://neptune.castlegale.com/resources</loc><lastmod>2026-12-08</lastmod></url>
 </urlset>

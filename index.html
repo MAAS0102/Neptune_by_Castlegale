@@ -4,36 +4,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Neptune by Castlegale | Your Plant, Your Way</title>
-  <meta name="description" content="Neptune is a centralised waste water treatment plant management platform. Clarity, control, compliance.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; form-action 'self' mailto:; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Waste Water Treatment Plant Software | Neptune by Castlegale</title>
+  <meta name="description" content="Neptune is wastewater treatment plant software built in Cork. Log readings once, track trends against your ELVs and produce EPA ready reports in one click.">
   <link rel="canonical" href="https://neptune.castlegale.com/">
   <meta name="theme-color" content="#013741">
   <meta property="og:title" content="Neptune by Castlegale">
-  <meta property="og:description" content="See the flow, master the process.">
+  <meta property="og:description" content="Neptune is wastewater treatment plant software built in Cork. Log readings once, track trends against your ELVs and produce EPA ready reports in one click.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://neptune.castlegale.com/">
   <meta property="og:image" content="https://neptune.castlegale.com/images/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/png" href="images/logo.png">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/png" sizes="48x48" href="images/favicon-48.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap">
-  <link rel="stylesheet" href="style.css?v=32">
+  <link rel="stylesheet" href="style.css?v=43">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Neptune by Castlegale",
-    "legalName": "Castlegale Environmental Limited",
-    "url": "https://neptune.castlegale.com/",
-    "logo": "https://neptune.castlegale.com/images/logo.png",
-    "email": "info@castlegale.com",
-    "telephone": "+353868200771",
-    "address": {"@type": "PostalAddress", "streetAddress": "Elysium Business Centre, 2nd Floor Breffni Court, Watercourse Road", "addressLocality": "Blackpool, Cork", "postalCode": "T23 X02N", "addressCountry": "IE"},
-    "sameAs": ["https://www.linkedin.com/company/neptunebycastlegale/"]
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://neptune.castlegale.com/#organization",
+        "name": "Neptune by Castlegale",
+        "legalName": "Castlegale Neptune Ltd",
+        "url": "https://neptune.castlegale.com/",
+        "logo": "https://neptune.castlegale.com/images/logo.png",
+        "email": "info@castlegale.com",
+        "telephone": "+353868200771",
+        "address": {"@type": "PostalAddress", "streetAddress": "Unit 3D North Point House, North Point Business Park, New Mallow Road", "addressLocality": "Cork", "postalCode": "T23 AT2P", "addressCountry": "IE"},
+        "sameAs": ["https://www.linkedin.com/company/neptunebycastlegale/"]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://neptune.castlegale.com/#website",
+        "name": "Neptune by Castlegale",
+        "url": "https://neptune.castlegale.com/",
+        "publisher": {"@id": "https://neptune.castlegale.com/#organization"}
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://neptune.castlegale.com/#software",
+        "name": "Neptune",
+        "alternateName": "Neptune by Castlegale",
+        "url": "https://neptune.castlegale.com/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web browser",
+        "description": "Cloud-based waste water treatment plant management software for daily readings, trend charts, ELV alerts, document storage and EPA compliance reports.",
+        "screenshot": "https://neptune.castlegale.com/images/shot-dashboard-home.webp",
+        "publisher": {"@id": "https://neptune.castlegale.com/#organization"}
+      }
+    ]
   }
   </script>
 </head>
@@ -66,6 +93,12 @@
       <li><a href="team">Our team</a></li>
       <li><a href="contact">Contact us</a></li>
     </ul>
+    <a class="menu-news" href="resources#news" data-news-open>
+      <span class="menu-news-kicker"><span class="news-bubble-new">New</span> <span data-mn="date"></span></span>
+      <span class="menu-news-title" data-mn="title">Resources &amp; News</span>
+      <span class="menu-news-teaser" data-mn="teaser">Free calculators, guides and the latest news for waste water treatment plants.</span>
+      <span class="menu-news-more">Read more <span aria-hidden="true">&rarr;</span></span>
+    </a>
   </nav>
   <p class="values">
     <span class="sr-only">Your centralised, confidential and customisable waste water management platform.</span>
@@ -133,9 +166,10 @@
 
     <section class="faq" id="faq">
       <h2>FAQ</h2>
-      <details><summary>Who is Neptune for? </summary><p>Neptune is designed with waste water treatment plants and industrial sites in mind, suitable for everyone from operators and environmental staff to plant managers. Each person gets their own access and custom dashboards, showing exactly what they need to see.</p></details>
-      <details><summary>How does Neptune help during unannounced EPA audits?</summary><p>Roughly 6% of EPA non-compliance fines stem from reporting failures and disorganised records rather than treatment failure. Neptune provides continuous, timestamped evidence of process control, a core EPA requirement. Every daily log, breach acknowledgement, lab certificate and licence document is stored in a searchable Document Vault, ready to pull up in seconds.</p></details>
-      <details><summary>How long does it take to transition from Excel, and do our operators need training?</summary><p>Our Cork based team handles the entire transition, both online and on-site. We aim to complete the data transfer within the first month. Because Neptune has an intuitive interface, role based views and built-in self coaching workflows, operators need no expensive software training, and routine data entry time drops by an average of 68.4%.</p></details>
+      <details><summary>Who is Neptune for? </summary><p>Neptune is wastewater management software designed with waste water treatment plants and industrial sites in mind, suitable for everyone from operators and environmental staff to plant managers. Each person gets their own access and custom dashboards, showing exactly what they need to see.</p></details>
+      <details><summary>Can Neptune reduce our plant&rsquo;s running costs?</summary><p>Yes. Neptune flags an out-of-range result the day it happens, so you can deal with it before it turns into extra chemicals, a slowdown in production or an EPA fine. Daily trend charts show small changes early, so equipment problems are caught before they need a costly repair, and you can fine-tune aeration, dosing and sludge wasting, the biggest drivers of your energy, chemical and disposal bills.</p><p>It saves time too. Operators spend less time recording readings and more time running the plant, and new staff pick it up quickly thanks to the simple layout and short how-to videos, with no spreadsheet training and no costly slips during handovers. Chemical deliveries and usage are tracked, so less goes to waste. And because you can see what past storms, seasons and production peaks cost you, you can budget for the next one instead of paying for it at the last minute.</p></details>
+      <details><summary>How does Neptune help during unannounced EPA audits?</summary><p>In the first half of 2026, <a class="plain-link" href="https://www.epa.ie/our-services/compliance--enforcement/whats-happening/industrialwastedate/non-compliances/" target="_blank" rel="noopener noreferrer">9% of the non-compliances the EPA recorded</a> at licensed sites came from failing to report an incident, a reporting failure rather than a treatment one. Neptune provides continuous, timestamped evidence of process control, a core EPA requirement. Every daily log, breach acknowledgement, lab certificate and licence document is stored in a searchable Document Vault, ready to pull up in seconds.</p></details>
+      <details><summary>How long does it take to transition from Excel, and do our operators need training?</summary><p>Our Cork based team handles the entire transition, both online and on-site. We aim to complete the data transfer within the first month. Because Neptune has an intuitive interface, role based views and built-in self coaching workflows, operators need no expensive software training, and routine data entry time drops by an average of 68.3%.</p></details>
       <details><summary>How is our facility&rsquo;s operational and compliance data secured?</summary><p>Neptune runs as a standalone web application hosted on enterprise grade AWS cloud infrastructure. All plant data is encrypted both in transit and at rest, with strictly isolated databases that have no public internet access and granular role based permissions for your staff.</p></details>
     </section>
 
@@ -175,7 +209,7 @@
               <span><a href="tel:+353868200771">+353 86 820 0771</a>
               <a href="tel:+353876290242">+353 87 629 0242</a></span></p>
             <p>Email: <a href="mailto:info@castlegale.com">info@castlegale.com</a></p>
-            <p>LinkedIn: <a href="https://www.linkedin.com/company/neptunebycastlegale/" target="_blank" rel="noopener noreferrer">Neptune by Castlegale LTD</a></p>
+            <p>LinkedIn: <a href="https://www.linkedin.com/company/neptunebycastlegale/" target="_blank" rel="noopener noreferrer">Castlegale Neptune Ltd</a></p>
           </div>
         </div>
         <nav class="footer-menu" aria-label="Footer menu">
@@ -191,18 +225,19 @@
         <div class="footer-address">
           <h3>Address</h3>
           <address>
-            Elysium Business Centre, 2nd Floor Breffni Court, Watercourse Road<br>
-            Blackpool, Cork, T23 X02N, Ireland
+            Castlegale Neptune Ltd<br>
+            Unit 3D North Point House, North Point Business Park<br>
+            New Mallow Road, Cork, T23 AT2P, Ireland
           </address>
         </div>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <p class="copyright">&copy; 2026 Neptune by Castlegale Environmental Ltd. All Rights Reserved.</p>
+      <p class="copyright">&copy; 2026 Castlegale Neptune Ltd. All rights reserved.</p>
     </div>
   </footer>
 
-  <script src="script.js?v=32"></script>
+  <script src="script.js?v=39"></script>
 </body>
 </html>

@@ -5,12 +5,14 @@
   if (!btn || !overlay || !close) return;
   function open() {
     overlay.hidden = false;
+    document.documentElement.classList.add('menu-is-open');
     btn.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
     close.focus();
   }
   function shut() {
     overlay.hidden = true;
+    document.documentElement.classList.remove('menu-is-open');
     btn.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
     btn.focus();
@@ -136,7 +138,6 @@
     ['.menu-btn', 'fade', false, 0.5],
     ['.contact-btn', 'fade', false, 0.6],
     ['.values', 'rise', false, 0.35],
-    ['.hero h1', 'rise'],
     ['.testimonial', 'left'],
     ['.hero .btn', 'rise'],
     ['.footnote', 'fade', false, 0.3],
@@ -156,6 +157,11 @@
     ['.carousel', 'pop'],
     ['.quote > *', 'rise', true],
     ['.feature', 'rise'],
+    ['.news-strip-card', 'pop'],
+    ['.res-index', 'rise'],
+    ['.res-head', 'rise'],
+    ['.calc-card', 'rise'],
+    ['.res-explain', 'fade'],
     ['.feature:not(.reverse) .feature-text', 'left'],
     ['.feature:not(.reverse) .media-box, .feature:not(.reverse) > .shot, .feature:not(.reverse) > .shot-stack', 'right'],
     ['.feature.reverse .feature-text', 'right'],
@@ -251,7 +257,7 @@
     return path.split('#')[0].split('/').pop().replace(/\.html$/, '') || 'index';
   }
   var here = page(window.location.pathname);
-  document.querySelectorAll('.menu-overlay a, .footer-menu a').forEach(function (a) {
+  document.querySelectorAll('.menu-overlay li a, .footer-menu a').forEach(function (a) {
     if (page(a.getAttribute('href') || '') === here) a.setAttribute('aria-current', 'page');
   });
 })();
@@ -459,4 +465,345 @@
       }).observe(stack);
     } else { onScreen = true; start(); }
   });
+})();
+
+/* ---------- News: corner button, homepage bubble and the slide-in news panel ---------- */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var local = function (kind) {
+    return {
+      get: function (k) { try { return window[kind].getItem(k); } catch (e) { return null; } },
+      set: function (k, v) { try { window[kind].setItem(k, v); } catch (e) {} }
+    };
+  };
+  var store = local('localStorage'), session = local('sessionStorage');
+  var menuOverlay = document.getElementById('menuOverlay');
+  function menuIsOpen() { return !!(menuOverlay && !menuOverlay.hidden); }
+  function closeMenu() {
+    var c = document.getElementById('menuClose');
+    if (menuIsOpen() && c) c.click();
+  }
+
+  var drawer = document.getElementById('news');
+  var onNewsPage = !!(drawer && drawer.querySelector('[data-news-body]'));
+  /* The Resources & News page isn't in the menu list. It's linked from the card at the bottom of the
+     menu (a real link in the HTML, so search engines follow it), this corner button and the bubble. */
+  var isLocal = location.protocol === 'file:' || /^(localhost|[\d.]+|\[[\da-f:]+\])$/i.test(location.hostname);
+  var resHref = isLocal ? 'resources.html' : 'resources';
+  var isHome = !!document.querySelector('.hero');
+
+  function newsDate(a) { var t = a.querySelector('time'); return t ? (t.getAttribute('datetime') || '') : ''; }
+  function byNewest(x, y) { var a = newsDate(x), b = newsDate(y); return a < b ? 1 : (a > b ? -1 : 0); }
+  function readLatest(doc) {
+    var list = Array.prototype.slice.call(doc.querySelectorAll('.news-item')).sort(byNewest);
+    var a = list[0];
+    if (!a) return null;
+    var pick = function (sel) { var el = a.querySelector(sel); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; };
+    var t = a.querySelector('time');
+    return { id: a.id, title: pick('.news-title'), teaser: pick('.news-teaser'), date: t ? t.textContent.trim() : '', datetime: t ? t.getAttribute('datetime') : '' };
+  }
+
+  /* Corner button */
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'news-launcher';
+  btn.setAttribute('aria-label', onNewsPage ? 'Open the news' : 'Show the latest news');
+  btn.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">' +
+    '<path d="M6 7.5A1.5 1.5 0 0 1 7.5 6h15A1.5 1.5 0 0 1 24 7.5V24a2.5 2.5 0 0 0 2.5 2.5h-18A2.5 2.5 0 0 1 6 24Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M24 12h2.5a1 1 0 0 1 1 1v11a2.5 2.5 0 0 1-2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+    '<rect x="9.5" y="9.5" width="11" height="5.5" rx="1" fill="currentColor"/>' +
+    '<path d="M9.5 18.5h11M9.5 22h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+    '<span class="news-dot" hidden></span>';
+  document.body.appendChild(btn);
+  var dot = btn.querySelector('.news-dot');
+
+  var latest = null;
+  function markSeen() {
+    if (latest && latest.id) store.set('neptuneNewsSeen', latest.id);
+    dot.hidden = true;
+  }
+  function updateDot() { dot.hidden = !(latest && latest.id && store.get('neptuneNewsSeen') !== latest.id); }
+
+  /* Bubble (every page except the news page itself) */
+  var bubble = null, timer = null, autoMode = false;
+  if (!onNewsPage) {
+    bubble = document.createElement('div');
+    bubble.className = 'news-bubble';
+    bubble.id = 'newsBubble';
+    bubble.setAttribute('role', 'region');
+    bubble.setAttribute('aria-label', 'Latest news');
+    bubble.hidden = true;
+    bubble.innerHTML = '<button type="button" class="news-bubble-close" aria-label="Close news preview">&times;</button>' +
+      '<p class="news-bubble-kicker"><span class="news-bubble-new">New</span> <span data-b="date"></span></p>' +
+      '<p class="news-bubble-title" data-b="title">Resources &amp; News</p>' +
+      '<p class="news-bubble-teaser" data-b="teaser">Free calculators, guides and the latest news for waste water treatment plants.</p>' +
+      '<a class="news-bubble-link" data-b="link" href="' + resHref + '#news">Read more <span aria-hidden="true">&rarr;</span></a>';
+    document.body.appendChild(bubble);
+    btn.setAttribute('aria-controls', 'newsBubble');
+    btn.setAttribute('aria-expanded', 'false');
+  }
+  var menuCard = document.querySelector('.menu-news'), menuBox = null;
+  if (menuCard) {
+    menuBox = document.createElement('div');
+    menuBox.className = 'menu-news-box';
+    menuCard.parentNode.insertBefore(menuBox, menuCard);
+    menuBox.appendChild(menuCard);
+    var menuX = document.createElement('button');
+    menuX.type = 'button';
+    menuX.className = 'news-bubble-close';
+    menuX.setAttribute('aria-label', 'Hide news preview');
+    menuX.innerHTML = '&times;';
+    menuBox.appendChild(menuX);
+    menuX.addEventListener('click', function () { menuBox.hidden = true; btn.focus(); });
+  }
+  function fillMenuCard() {
+    var card = document.querySelector('.menu-news');
+    if (!card) return;
+    card.setAttribute('href', resHref + '#' + (latest ? latest.id : 'news'));
+    if (!latest) return;
+    card.querySelector('[data-mn="title"]').textContent = latest.title;
+    card.querySelector('[data-mn="teaser"]').textContent = latest.teaser;
+    card.querySelector('[data-mn="date"]').textContent = latest.date;
+  }
+  function fillBubble() {
+    if (!bubble || !latest) return;
+    bubble.querySelector('[data-b="title"]').textContent = latest.title;
+    bubble.querySelector('[data-b="teaser"]').textContent = latest.teaser;
+    bubble.querySelector('[data-b="date"]').textContent = latest.date;
+    bubble.querySelector('[data-b="link"]').setAttribute('href', resHref + '#' + latest.id);
+  }
+  function startTimer(ms) { clearTimeout(timer); timer = setTimeout(closeBubble, ms); }
+  function openBubble(auto) {
+    if (!bubble) return;
+    autoMode = !!auto;
+    bubble.hidden = false;
+    void bubble.offsetWidth;
+    bubble.classList.add('is-open');
+    btn.setAttribute('aria-expanded', 'true');
+    if (autoMode) startTimer(8000);
+  }
+  function closeBubble() {
+    if (!bubble || bubble.hidden) return;
+    clearTimeout(timer);
+    bubble.classList.remove('is-open');
+    btn.setAttribute('aria-expanded', 'false');
+    setTimeout(function () { if (!bubble.classList.contains('is-open')) bubble.hidden = true; }, reduce ? 0 : 380);
+  }
+  if (bubble) {
+    bubble.querySelector('.news-bubble-close').addEventListener('click', function () { closeBubble(); btn.focus(); });
+    bubble.addEventListener('mouseenter', function () { clearTimeout(timer); });
+    bubble.addEventListener('mouseleave', function () { if (autoMode) startTimer(4000); });
+    bubble.addEventListener('focusin', function () { clearTimeout(timer); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !bubble.hidden) closeBubble(); });
+  }
+
+  /* With the menu open, the corner button shows or hides the card in the menu instead */
+  btn.addEventListener('click', function () {
+    if (menuIsOpen() && menuBox) { menuBox.hidden = !menuBox.hidden; return; }
+    if (onNewsPage) { openDrawer(latest && latest.id); return; }
+    if (bubble.hidden) openBubble(false); else closeBubble();
+  });
+  /* If the open menu has to scroll, the corner button would sit on top of the card, so hide it */
+  function checkMenuRoom() {
+    var tight = menuIsOpen() && menuOverlay.scrollHeight > menuOverlay.clientHeight + 2;
+    document.documentElement.classList.toggle('menu-tight', tight);
+  }
+  window.addEventListener('resize', checkMenuRoom);
+  var menuBtn = document.getElementById('menuBtn');
+  if (menuBtn) menuBtn.addEventListener('click', function () {
+    if (menuBox) menuBox.hidden = false;
+    checkMenuRoom();
+    if (bubble && !bubble.hidden) { clearTimeout(timer); bubble.classList.remove('is-open'); bubble.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+  });
+
+  function ready(info) {
+    latest = info;
+    updateDot();
+    fillBubble();
+    fillMenuCard();
+    if (bubble && isHome && !session.get('neptuneBubbleShown') && (!latest || store.get('neptuneNewsSeen') !== latest.id)) {
+      session.set('neptuneBubbleShown', '1');
+      setTimeout(function () { openBubble(true); }, 1200);
+    }
+  }
+
+  if (onNewsPage) {
+    ready(readLatest(document));
+  } else {
+    var cached = session.get('neptuneNewsLatest');
+    if (cached) { try { ready(JSON.parse(cached)); } catch (e) { cached = null; } }
+    if (!cached) {
+      if (window.fetch && window.DOMParser && location.protocol !== 'file:') {
+        fetch(resHref, { credentials: 'same-origin' })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+          .then(function (html) {
+            var info = readLatest(new DOMParser().parseFromString(html, 'text/html'));
+            if (info) session.set('neptuneNewsLatest', JSON.stringify(info));
+            ready(info);
+          })
+          .catch(function () { ready(null); });
+      } else {
+        ready(null);
+      }
+    }
+  }
+
+  /* ---------- Slide-in news panel (Resources & News page only) ---------- */
+  var openDrawer = function () {};
+  if (!onNewsPage) return;
+
+  var backdrop = document.querySelector('[data-news-backdrop]');
+  var body = drawer.querySelector('[data-news-body]');
+  var closeBtn = drawer.querySelector('[data-news-close]');
+  var header = document.querySelector('.site-header');
+  var isOpen = false, pushed = false, lastFocus = null;
+
+  /* Fill the "Latest news" strip from the newest article */
+  if (latest) {
+    var strip = document.querySelector('.news-strip');
+    if (strip) {
+      var setText = function (sel, txt) { var el = strip.querySelector(sel); if (el && txt) el.textContent = txt; };
+      setText('[data-news-latest-title]', latest.title);
+      setText('[data-news-latest-teaser]', latest.teaser);
+      setText('[data-news-latest-date]', latest.date);
+      var d = strip.querySelector('[data-news-latest-date]');
+      if (d && latest.datetime) d.setAttribute('datetime', latest.datetime);
+      var b = strip.querySelector('[data-news-open]');
+      if (b) b.setAttribute('href', '#' + latest.id);
+    }
+  }
+
+  /* Newest first; older articles start folded, with a button to read them */
+  var items = Array.prototype.slice.call(body.querySelectorAll('.news-item')).sort(byNewest);
+  items.forEach(function (item) { body.appendChild(item); });
+  var olderLink = document.querySelector('[data-news-older]');
+  if (items.length > 1) {
+    var arch = document.createElement('h3');
+    arch.className = 'news-archive-title';
+    arch.id = 'news-archive';
+    arch.textContent = 'Older stories';
+    body.insertBefore(arch, items[1]);
+  } else if (olderLink) {
+    olderLink.hidden = true;
+  }
+  function expand(item) {
+    if (!item.classList.contains('is-collapsed')) return;
+    item.classList.remove('is-collapsed');
+    item.querySelectorAll('.news-content, .news-sources').forEach(function (el) { el.hidden = false; });
+    var more = item.querySelector('.news-more');
+    if (more) more.remove();
+  }
+  Array.prototype.forEach.call(items, function (item, i) {
+    if (i === 0) return;
+    item.classList.add('is-collapsed');
+    item.querySelectorAll('.news-content, .news-sources').forEach(function (el) { el.hidden = true; });
+    var more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'btn btn-outline btn-small news-more';
+    more.textContent = 'Read the full story';
+    more.addEventListener('click', function () { expand(item); });
+    item.querySelector('.news-item-head').appendChild(more);
+  });
+
+  function focusables() {
+    return Array.prototype.filter.call(drawer.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+      function (el) { return !el.disabled && el.offsetParent !== null; });
+  }
+  function scrollToItem(id) {
+    var target = id && document.getElementById(id);
+    if (target && body.contains(target)) {
+      expand(target);
+      body.scrollTop = target.offsetTop - body.offsetTop - 8;
+    } else {
+      body.scrollTop = 0;
+    }
+  }
+  openDrawer = function (id, push) {
+    if (!isOpen) {
+      closeMenu();
+      lastFocus = document.activeElement;
+      var sw = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = 'hidden';
+      if (sw > 0) document.body.style.paddingRight = sw + 'px';
+      document.body.classList.add('news-open');
+      drawer.hidden = false; backdrop.hidden = false;
+      void drawer.offsetWidth;
+      drawer.classList.add('is-open'); backdrop.classList.add('is-open');
+      isOpen = true;
+      if (push !== false) {
+        history.pushState({ news: true }, '', '#' + (id || 'news'));
+        pushed = true;
+      }
+      markSeen();
+    }
+    scrollToItem(id);
+    closeBtn.focus({ preventScroll: true });
+  };
+  function closeDrawer(fromHistory) {
+    if (!isOpen) return;
+    isOpen = false;
+    drawer.classList.remove('is-open'); backdrop.classList.remove('is-open');
+    document.body.classList.remove('news-open');
+    setTimeout(function () {
+      if (isOpen) return;
+      drawer.hidden = true; backdrop.hidden = true;
+      document.body.style.overflow = ''; document.body.style.paddingRight = '';
+    }, reduce ? 0 : 430);
+    if (!fromHistory) {
+      if (pushed) { pushed = false; history.back(); }
+      else if (/^#news/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    }
+    pushed = false;
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target : null;
+    if (!t) return;
+    var opener = t.closest('[data-news-open]');
+    if (opener) {
+      e.preventDefault();
+      var hash = (opener.getAttribute('href') || '').split('#')[1] || '';
+      openDrawer(/^news-/.test(hash) ? hash : (latest && latest.id));
+      return;
+    }
+    if (t.closest('[data-news-close]') || t.closest('[data-news-backdrop]')) { closeDrawer(); return; }
+    var go = t.closest('[data-news-goto]');
+    if (go) {
+      e.preventDefault();
+      var dest = (go.getAttribute('href') || '').split('#')[1];
+      closeDrawer();
+      setTimeout(function () {
+        var el = dest && document.getElementById(dest);
+        if (el) {
+          el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+          history.replaceState(null, '', '#' + dest);
+        }
+      }, reduce ? 50 : 460);
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!isOpen) return;
+    if (e.key === 'Escape') { closeDrawer(); return; }
+    if (e.key === 'Tab') {
+      var f = focusables();
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  window.addEventListener('popstate', function () {
+    if (/^#news/.test(location.hash)) {
+      var h = location.hash.slice(1);
+      openDrawer(h === 'news' ? (latest && latest.id) : h, false);
+    } else {
+      closeDrawer(true);
+    }
+  });
+
+  if (/^#news/.test(location.hash)) {
+    var h0 = location.hash.slice(1);
+    setTimeout(function () { openDrawer(h0 === 'news' ? (latest && latest.id) : h0, false); }, 300);
+  }
 })();
