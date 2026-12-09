@@ -490,7 +490,6 @@
      menu (a real link in the HTML, so search engines follow it), this corner button and the bubble. */
   var isLocal = location.protocol === 'file:' || /^(localhost|[\d.]+|\[[\da-f:]+\])$/i.test(location.hostname);
   var resHref = isLocal ? 'resources.html' : 'resources';
-  var isHome = !!document.querySelector('.hero');
 
   function newsDate(a) { var t = a.querySelector('time'); return t ? (t.getAttribute('datetime') || '') : ''; }
   function byNewest(x, y) { var a = newsDate(x), b = newsDate(y); return a < b ? 1 : (a > b ? -1 : 0); }
@@ -554,7 +553,44 @@
     menuX.setAttribute('aria-label', 'Hide news preview');
     menuX.innerHTML = '&times;';
     menuBox.appendChild(menuX);
-    menuX.addEventListener('click', function () { menuBox.hidden = true; btn.focus(); });
+    menuX.addEventListener('click', foldMenuCard);
+  }
+  function showMenuCard(on) {
+    if (!menuBox) return;
+    menuBox.classList.remove('is-closing');
+    menuBox.hidden = !on;
+    document.documentElement.classList.toggle('menu-card-on', on);
+    placeMenuCard(on);
+  }
+  /* Closing the card folds it into the corner button, and it stays folded for the rest of the visit */
+  function foldMenuCard() {
+    session.set('neptuneMenuCardClosed', '1');
+    var done = function () { showMenuCard(false); btn.focus(); };
+    if (reduce) { done(); return; }
+    menuBox.classList.add('is-closing');
+    setTimeout(done, 300);
+  }
+  /* The card sits next to the links when there's room, otherwise under them, so it never covers a link */
+  function placeMenuCard(fresh) {
+    if (!menuOverlay) return;
+    menuOverlay.classList.remove('menu-card-below', 'menu-card-small');
+    if (!menuIsOpen() || !menuBox || menuBox.hidden) return;
+    if (fresh) menuOverlay.classList.add('menu-measuring');
+    var card = menuBox.getBoundingClientRect();
+    var scrolls = menuOverlay.scrollHeight > menuOverlay.clientHeight + 2;
+    var gap = 12;
+    var clash = Array.prototype.some.call(menuOverlay.querySelectorAll('ul a'), function (a) {
+      var range = document.createRange();
+      range.selectNodeContents(a);
+      var r = range.getBoundingClientRect();
+      var sideways = r.right + gap > card.left && r.left - gap < card.right;
+      var upDown = r.bottom + gap > card.top && r.top - gap < card.bottom;
+      return sideways && (scrolls || upDown);
+    });
+    if (fresh) menuOverlay.classList.remove('menu-measuring');
+    menuOverlay.classList.toggle('menu-card-below', clash);
+    var list = menuOverlay.querySelector('ul');
+    if (clash && list.scrollHeight > list.clientHeight + 2) menuOverlay.classList.add('menu-card-small');
   }
   function fillMenuCard() {
     var card = document.querySelector('.menu-news');
@@ -597,22 +633,20 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !bubble.hidden) closeBubble(); });
   }
 
-  /* With the menu open, the corner button shows or hides the card in the menu instead */
+  /* With the menu open, the corner button brings the folded card back */
   btn.addEventListener('click', function () {
-    if (menuIsOpen() && menuBox) { menuBox.hidden = !menuBox.hidden; return; }
+    if (menuIsOpen() && menuBox) {
+      session.set('neptuneMenuCardClosed', '');
+      showMenuCard(true);
+      return;
+    }
     if (onNewsPage) { openDrawer(latest && latest.id); return; }
     if (bubble.hidden) openBubble(false); else closeBubble();
   });
-  /* If the open menu has to scroll, the corner button would sit on top of the card, so hide it */
-  function checkMenuRoom() {
-    var tight = menuIsOpen() && menuOverlay.scrollHeight > menuOverlay.clientHeight + 2;
-    document.documentElement.classList.toggle('menu-tight', tight);
-  }
-  window.addEventListener('resize', checkMenuRoom);
+  window.addEventListener('resize', function () { placeMenuCard(false); });
   var menuBtn = document.getElementById('menuBtn');
   if (menuBtn) menuBtn.addEventListener('click', function () {
-    if (menuBox) menuBox.hidden = false;
-    checkMenuRoom();
+    showMenuCard(session.get('neptuneMenuCardClosed') !== '1');
     if (bubble && !bubble.hidden) { clearTimeout(timer); bubble.classList.remove('is-open'); bubble.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
   });
 
@@ -621,13 +655,14 @@
     updateDot();
     fillBubble();
     fillMenuCard();
-    if (bubble && isHome && !session.get('neptuneBubbleShown') && (!latest || store.get('neptuneNewsSeen') !== latest.id)) {
+    if (bubble && !session.get('neptuneBubbleShown')) {
       session.set('neptuneBubbleShown', '1');
-      setTimeout(function () { openBubble(true); }, 1200);
+      setTimeout(function () { if (!menuIsOpen()) openBubble(true); }, 1200);
     }
   }
 
   if (onNewsPage) {
+    session.set('neptuneBubbleShown', '1');
     ready(readLatest(document));
   } else {
     var cached = session.get('neptuneNewsLatest');

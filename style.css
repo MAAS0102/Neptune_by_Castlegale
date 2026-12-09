@@ -196,7 +196,6 @@ a { color: inherit; }
   z-index: 10;
   display: flex;
   align-items: center;
-  justify-content: center;
 }
 
 .menu-overlay[hidden] { display: none; }
@@ -2627,20 +2626,44 @@ body.news-open .back-to-top, body.news-open .news-launcher, body.news-open .news
 .news-archive-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .news-drawer-body .news-item:has(+ .news-archive-title) { border-bottom: 0; }
 
-/* News card at the bottom of the menu: looks like the corner bubble.
-   On big screens it sits exactly where the bubble does; on smaller ones it sits under the links. */
+/* News card at the bottom of the menu: looks like the corner bubble and folds into the corner button when closed.
+   It's always on screen: in the corner next to the links when there's room, otherwise under them. */
 .menu-overlay { flex-direction: column; }
 .menu-news-box {
-  position: relative;
+  position: fixed;
+  left: 20px;
+  bottom: 30px;
   z-index: 2;
+  width: min(340px, calc(100vw - 40px));
+  margin: 0;
+  transform-origin: 28px calc(100% - 18px);
+  transition: transform .3s ease-in, opacity .25s ease-in;
+}
+.menu-news-box.is-closing { opacity: 0; transform: scale(.12); }
+.menu-measuring li, .menu-measuring .menu-news-box { animation: none !important; }
+.menu-overlay.menu-card-below { overflow: hidden; }
+.menu-overlay.menu-card-below ul {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.menu-overlay.menu-card-small .menu-news > span.menu-news-teaser { display: none !important; }
+.menu-overlay.menu-card-small ul { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); }
+.menu-overlay.menu-card-below li:first-child { margin-top: auto; }
+.menu-overlay.menu-card-below li:last-child { margin-bottom: auto; }
+.menu-overlay.menu-card-below .menu-news-box {
+  position: relative;
+  left: auto;
+  bottom: auto;
   flex-shrink: 0;
   align-self: flex-start;
-  width: min(340px, calc(100vw - 40px));
-  margin: 0 0 100px 20px;
-  transform-origin: 29px calc(100% + 45px);
-}
-@media (min-width: 1200px) and (min-height: 760px) {
-  .menu-news-box { position: fixed; left: 20px; bottom: 94px; margin: 0; }
+  margin: 12px 0 30px 20px;
 }
 .menu-overlay:not([hidden]) .menu-news-box { animation: menu-news-pop .45s cubic-bezier(.2, .9, .3, 1.15) .3s backwards; }
 @keyframes menu-news-pop { from { opacity: 0; transform: scale(.12); } }
@@ -2687,11 +2710,27 @@ body.news-open .back-to-top, body.news-open .news-launcher, body.news-open .news
 }
 .menu-news-more { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 .menu-news-box .news-bubble-close { z-index: 1; }
-.menu-is-open.menu-tight .news-launcher, .menu-is-open.menu-tight .menu-overlay a.menu-news::after { display: none; }
+.menu-is-open.menu-card-on .news-launcher { display: none; }
+.menu-is-open:not(.menu-card-on) .news-launcher { animation: launcher-pop .35s cubic-bezier(.2, .9, .3, 1.3); }
+@keyframes launcher-pop { from { transform: scale(.3); } }
 /* Only one bubble at a time: hide the corner bubble while the menu is open */
 .menu-is-open .news-bubble { display: none; }
 @media (max-width: 600px) {
-  .menu-news-box { width: calc(100vw - 92px); margin: 0 0 90px 14px; transform-origin: 26px calc(100% + 42px); }
+  .menu-news-box { left: 14px; bottom: 24px; width: calc(100vw - 28px); transform-origin: 26px calc(100% - 16px); }
+  .menu-overlay.menu-card-below .menu-news-box { margin: 10px 0 24px 14px; }
+}
+@media (max-height: 699px) {
+  .menu-news > span.menu-news-teaser { display: none !important; }
+}
+@media (max-height: 499px) {
+  .menu-news-box { width: min(560px, calc(100vw - 28px)); }
+  .menu-overlay a.menu-news { display: flex; align-items: center; gap: 10px; padding: 11px 52px 11px 14px; border-radius: 16px; }
+  .menu-overlay a.menu-news::after { display: none; }
+  .menu-news > span.menu-news-kicker { flex-shrink: 0; margin: 0; }
+  .menu-news-kicker [data-mn="date"] { display: none; }
+  .menu-news > span.menu-news-title { flex: 1; min-width: 0; margin: 0; overflow: hidden; font-size: 1rem; white-space: nowrap; text-overflow: ellipsis; }
+  .menu-news > span.menu-news-more { display: none; }
+  .menu-news-box .news-bubble-close { top: 50%; width: 30px; height: 30px; font-size: 1.2rem; transform: translateY(-50%); }
 }
 @media (max-width: 700px) {
   .news-strip-actions { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 18px; }
@@ -2700,7 +2739,8 @@ body.news-open .back-to-top, body.news-open .news-launcher, body.news-open .news
   .res-index { padding-top: 64px; padding-bottom: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .menu-overlay:not([hidden]) .menu-news-box { animation: none; }
+  .menu-overlay:not([hidden]) .menu-news-box, .menu-is-open .news-launcher { animation: none; }
+  .menu-news-box { transition: none; }
 }
 
 /* Foldable explanations next to each calculator */
