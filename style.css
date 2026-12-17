@@ -2727,7 +2727,6 @@ body.news-open .back-to-top, body.news-open .news-launcher, body.news-open .news
   text-transform: none;
   transition: color .2s ease;
 }
-.menu-overlay .menu-news-static a.menu-news-calc,
 .menu-overlay .menu-news-static a.menu-news-more { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .menu-overlay .menu-news-static a.menu-news-more { display: inline-block; font-weight: 800; }
 .menu-overlay .menu-news-static a:hover,
