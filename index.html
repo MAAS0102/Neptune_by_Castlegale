@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap">
-  <link rel="stylesheet" href="style.css?v=45">
+  <link rel="stylesheet" href="style.css?v=49">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -94,11 +94,16 @@
       <li><a href="team">Our team</a></li>
       <li><a href="contact">Contact us</a></li>
     </ul>
-    <a class="menu-news" href="resources#news" data-news-open>
-      <span class="menu-news-kicker"><span class="news-bubble-new">New</span> <span data-mn="date"></span></span>
-      <span class="menu-news-title" data-mn="title">Resources &amp; News</span>
-      <span class="menu-news-teaser" data-mn="teaser">Free calculators, guides and the latest news for waste water treatment plants.</span>
-      <span class="menu-news-more">Read more <span aria-hidden="true">&rarr;</span></span>
+    <div class="menu-news menu-news-static">
+      <span class="menu-news-kicker"><span class="news-bubble-new">New</span></span>
+      <span class="menu-news-title"><a class="menu-news-link" href="resources">Free Resources</a> &amp; <a class="menu-news-link" href="resources#news">News</a></span>
+      <span class="menu-news-teaser"><a class="menu-news-link menu-news-calc" href="resources#calculators">Calculators</a>, guides and the latest news for waste water treatment plants.</span>
+      <a class="menu-news-more" href="resources">Read more<span class="sr-only"> about our free resources</span> <span aria-hidden="true">&rarr;</span></a>
+    </div>
+    <a class="menu-res" href="resources#calculators" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="7.5" y="5.5" width="9" height="4" rx="1" fill="currentColor"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span class="sr-only">Free calculators</span>
+      <span class="menu-res-tip" aria-hidden="true">Free calculators</span>
     </a>
   </nav>
   <p class="values">
@@ -168,7 +173,7 @@
     <section class="faq" id="faq">
       <h2>FAQ</h2>
       <details><summary>Who is Neptune for? </summary><p>Neptune is a wastewater management software designed with waste water treatment plants and industrial sites in mind, suitable for everyone from operators and environmental staff to plant managers. Each person gets their own access and custom dashboards, showing exactly what they need to see.</p></details>
-      <details><summary>Can Neptune reduce our plant&rsquo;s running costs?</summary><p>Yes. Neptune flags an out-of-range result the day it happens, so you can deal with it before it turns into extra chemicals, a slowdown in production or an EPA fine. Daily trend charts show small changes early, so equipment problems are caught before they need a costly repair, and you can fine-tune aeration, dosing and sludge wasting, the biggest drivers of your energy, chemical and disposal bills.</p><p>It saves time too. Operators spend less time recording readings and more time running the plant, and new staff pick it up quickly thanks to the simple layout and short how-to videos, with no spreadsheet training and no costly slips during handovers. Chemical deliveries and usage are tracked, so less goes to waste. And because you can see what past storms, seasons and production peaks cost you, you can budget for the next one instead of paying for it at the last minute.</p></details>
+      <details><summary>Can Neptune reduce our plant&rsquo;s running costs?</summary><p>Yes. Neptune flags an out-of-range result the day it happens, so you can deal with it before it turns into extra chemicals, a slowdown in production or an EPA fine. Daily trend charts show small changes early, so equipment problems are caught before they need a costly repair, and you can fine-tune aeration, dosing and sludge wasting, the biggest drivers of your energy, chemical and disposal bills. <a class="plain-link" href="features#lower-costs">See how Neptune lowers your costs and your footprint</a>.</p><p>It saves time too. Operators spend less time recording readings and more time running the plant, and new staff pick it up quickly thanks to the simple layout and short how-to videos, with no spreadsheet training and no costly slips during handovers. Chemical deliveries and usage are tracked, so less goes to waste. And because you can see what past storms, seasons and production peaks cost you, you can budget for the next one instead of paying for it at the last minute.</p></details>
       <details><summary>How does Neptune help during unannounced EPA audits?</summary><p>In the first half of 2026, <a class="plain-link" href="https://www.epa.ie/our-services/compliance--enforcement/whats-happening/industrialwastedate/non-compliances/" target="_blank" rel="noopener noreferrer">9% of the non-compliances the EPA recorded</a> at licensed sites came from failing to report an incident, a reporting failure rather than a treatment one. Neptune provides continuous, timestamped evidence of process control, a core EPA requirement. Every daily log, breach acknowledgement, lab certificate and licence document is stored in a searchable Document Vault, ready to pull up in seconds.</p></details>
       <details><summary>How long does it take to transition from Excel, and do our operators need training?</summary><p>Our Cork based team handles the entire transition, both online and on-site. We aim to complete the data transfer within the first month. Because Neptune has an intuitive interface, role based views and built-in self coaching workflows, operators need no expensive software training, and routine data entry time drops by an average of 68.3%.</p></details>
       <details><summary>How is our facility&rsquo;s operational and compliance data secured?</summary><p>Neptune runs as a standalone web application hosted on enterprise grade AWS cloud infrastructure. All plant data is encrypted both in transit and at rest, with strictly isolated databases that have no public internet access and granular role based permissions for your staff.</p></details>
@@ -239,6 +244,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=41"></script>
+  <script src="script.js?v=44"></script>
 </body>
 </html>

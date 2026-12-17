@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap">
 
-  <link rel="stylesheet" href="style.css?v=45">
+  <link rel="stylesheet" href="style.css?v=49">
 </head>
 
 <body>
@@ -57,11 +57,16 @@
       <li><a href="team">Our team</a></li>
       <li><a href="contact">Contact us</a></li>
     </ul>
-    <a class="menu-news" href="resources#news" data-news-open>
-      <span class="menu-news-kicker"><span class="news-bubble-new">New</span> <span data-mn="date"></span></span>
-      <span class="menu-news-title" data-mn="title">Resources &amp; News</span>
-      <span class="menu-news-teaser" data-mn="teaser">Free calculators, guides and the latest news for waste water treatment plants.</span>
-      <span class="menu-news-more">Read more <span aria-hidden="true">&rarr;</span></span>
+    <div class="menu-news menu-news-static">
+      <span class="menu-news-kicker"><span class="news-bubble-new">New</span></span>
+      <span class="menu-news-title"><a class="menu-news-link" href="resources">Free Resources</a> &amp; <a class="menu-news-link" href="resources#news">News</a></span>
+      <span class="menu-news-teaser"><a class="menu-news-link menu-news-calc" href="resources#calculators">Calculators</a>, guides and the latest news for waste water treatment plants.</span>
+      <a class="menu-news-more" href="resources">Read more<span class="sr-only"> about our free resources</span> <span aria-hidden="true">&rarr;</span></a>
+    </div>
+    <a class="menu-res" href="resources#calculators" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="7.5" y="5.5" width="9" height="4" rx="1" fill="currentColor"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span class="sr-only">Free calculators</span>
+      <span class="menu-res-tip" aria-hidden="true">Free calculators</span>
     </a>
   </nav>
 
@@ -132,6 +137,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=41"></script>
+  <script src="script.js?v=44"></script>
 </body>
 </html>

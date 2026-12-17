@@ -23,7 +23,8 @@
     if (e.key === 'Escape' && !overlay.hidden) shut();
   });
   overlay.addEventListener('click', function (e) {
-    if (e.target.tagName === 'A') shut();
+    var a = e.target.closest ? e.target.closest('a') : (e.target.tagName === 'A' ? e.target : null);
+    if (a && (a === e.target || !a.hasAttribute('data-news-open'))) shut();
   });
 })();
 
@@ -514,6 +515,12 @@
     '<path d="M9.5 18.5h11M9.5 22h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
     '<span class="news-dot" hidden></span>';
   document.body.appendChild(btn);
+  /* Label that slides out when you point at the folded news button in the menu (like the calculator cube's) */
+  var btnTip = document.createElement('span');
+  btnTip.className = 'news-launcher-tip';
+  btnTip.setAttribute('aria-hidden', 'true');
+  btnTip.textContent = 'Free Resources & News';
+  document.body.appendChild(btnTip);
   var dot = btn.querySelector('.news-dot');
 
   var latest = null;
@@ -533,10 +540,10 @@
     bubble.setAttribute('aria-label', 'Latest news');
     bubble.hidden = true;
     bubble.innerHTML = '<button type="button" class="news-bubble-close" aria-label="Close news preview">&times;</button>' +
-      '<p class="news-bubble-kicker"><span class="news-bubble-new">New</span> <span data-b="date"></span></p>' +
-      '<p class="news-bubble-title" data-b="title">Resources &amp; News</p>' +
-      '<p class="news-bubble-teaser" data-b="teaser">Free calculators, guides and the latest news for waste water treatment plants.</p>' +
-      '<a class="news-bubble-link" data-b="link" href="' + resHref + '#news">Read more <span aria-hidden="true">&rarr;</span></a>';
+      '<p class="news-bubble-kicker"><span class="news-bubble-new">New</span></p>' +
+      '<p class="news-bubble-title"><a class="news-bubble-a" href="' + resHref + '">Free Resources</a> &amp; <a class="news-bubble-a" href="' + resHref + '#news">News</a></p>' +
+      '<p class="news-bubble-teaser"><a class="news-bubble-a news-bubble-calc" href="' + resHref + '#calculators">Calculators</a>, guides and the latest news for waste water treatment plants.</p>' +
+      '<a class="news-bubble-link" href="' + resHref + '">Read more<span class="sr-only"> about our free resources</span> <span aria-hidden="true">&rarr;</span></a>';
     document.body.appendChild(bubble);
     btn.setAttribute('aria-controls', 'newsBubble');
     btn.setAttribute('aria-expanded', 'false');
@@ -555,12 +562,13 @@
     menuBox.appendChild(menuX);
     menuX.addEventListener('click', foldMenuCard);
   }
-  function showMenuCard(on) {
-    if (!menuBox) return;
+  function showMenuCard(on, fresh) {
+    if (fresh === undefined) fresh = on;
+    if (!menuBox) { placeMenuCard(fresh); return; }
     menuBox.classList.remove('is-closing');
     menuBox.hidden = !on;
     document.documentElement.classList.toggle('menu-card-on', on);
-    placeMenuCard(on);
+    placeMenuCard(fresh);
   }
   /* Closing the card folds it into the corner button, and it stays folded for the rest of the visit */
   function foldMenuCard() {
@@ -570,11 +578,25 @@
     menuBox.classList.add('is-closing');
     setTimeout(done, 300);
   }
-  /* The card sits next to the links when there's room, otherwise under them, so it never covers a link */
+  /* The card sits next to the links when there's room, otherwise under them, so it never covers a link.
+     The calculator cube in the top left corner only shows when the card's Calculators link can't be seen
+     (short screens or a closed card). It isn't in the HTML of the Resources page, so it never shows there. */
+  var res = menuOverlay ? menuOverlay.querySelector('.menu-res') : null;
+  function calcLinkShowing() {
+    if (!menuBox || menuBox.hidden) return false;
+    var a = menuBox.querySelector('.menu-news-calc');
+    return !!(a && a.getClientRects().length);
+  }
+  function setRes() {
+    if (!res) return;
+    res.hidden = calcLinkShowing();
+  }
   function placeMenuCard(fresh) {
     if (!menuOverlay) return;
     menuOverlay.classList.remove('menu-card-below', 'menu-card-small');
-    if (!menuIsOpen() || !menuBox || menuBox.hidden) return;
+    if (!menuIsOpen()) return;
+    setRes();
+    if (!menuBox || menuBox.hidden) return;
     if (fresh) menuOverlay.classList.add('menu-measuring');
     var card = menuBox.getBoundingClientRect();
     var scrolls = menuOverlay.scrollHeight > menuOverlay.clientHeight + 2;
@@ -590,23 +612,17 @@
     if (fresh) menuOverlay.classList.remove('menu-measuring');
     menuOverlay.classList.toggle('menu-card-below', clash);
     var list = menuOverlay.querySelector('ul');
-    if (clash && list.scrollHeight > list.clientHeight + 2) menuOverlay.classList.add('menu-card-small');
+    if (clash && list && list.scrollHeight > list.clientHeight + 2) menuOverlay.classList.add('menu-card-small');
+    setRes();
   }
   function fillMenuCard() {
-    var card = document.querySelector('.menu-news');
+    var card = document.querySelector('a.menu-news');
     if (!card) return;
     card.setAttribute('href', resHref + '#' + (latest ? latest.id : 'news'));
     if (!latest) return;
     card.querySelector('[data-mn="title"]').textContent = latest.title;
     card.querySelector('[data-mn="teaser"]').textContent = latest.teaser;
     card.querySelector('[data-mn="date"]').textContent = latest.date;
-  }
-  function fillBubble() {
-    if (!bubble || !latest) return;
-    bubble.querySelector('[data-b="title"]').textContent = latest.title;
-    bubble.querySelector('[data-b="teaser"]').textContent = latest.teaser;
-    bubble.querySelector('[data-b="date"]').textContent = latest.date;
-    bubble.querySelector('[data-b="link"]').setAttribute('href', resHref + '#' + latest.id);
   }
   function startTimer(ms) { clearTimeout(timer); timer = setTimeout(closeBubble, ms); }
   function openBubble(auto) {
@@ -646,14 +662,13 @@
   window.addEventListener('resize', function () { placeMenuCard(false); });
   var menuBtn = document.getElementById('menuBtn');
   if (menuBtn) menuBtn.addEventListener('click', function () {
-    showMenuCard(session.get('neptuneMenuCardClosed') !== '1');
+    showMenuCard(session.get('neptuneMenuCardClosed') !== '1', true);
     if (bubble && !bubble.hidden) { clearTimeout(timer); bubble.classList.remove('is-open'); bubble.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
   });
 
   function ready(info) {
     latest = info;
     updateDot();
-    fillBubble();
     fillMenuCard();
     if (bubble && !session.get('neptuneBubbleShown')) {
       session.set('neptuneBubbleShown', '1');
